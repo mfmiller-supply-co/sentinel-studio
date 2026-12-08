@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinel.local/schemas/digital-twin/spatial-capture-package.v1.json",
+  "title": "Sentinel Spatial Capture Package (.scpkg) Manifest & Frame Schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "package_id",
+    "capture_session_id",
+    "capture_mode",
+    "created_at_utc",
+    "device",
+    "zone_hint",
+    "frames",
+    "artifacts"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "package_id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]{8,100}$" },
+    "capture_session_id": { "type": "string", "minLength": 8 },
+    "capture_mode": {
+      "type": "string",
+      "enum": ["arkit_spatial", "roomplan_structure", "historical_import", "external_lidar"]
+    },
+    "created_at_utc": { "type": "string", "format": "date-time" },
+    "zone_hint": { "type": "string" },
+    "space_hint": { "type": ["string", "null"] },
+    "relocalized_from_worldmap_id": { "type": ["string", "null"] },
+    "device": {
+      "type": "object",
+      "required": ["make", "model"],
+      "properties": {
+        "make": { "type": "string" },
+        "model": { "type": "string" },
+        "os_version": { "type": ["string", "null"] },
+        "app_version": { "type": ["string", "null"] }
+      }
+    },
+    "frames": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/FrameObservation" }
+    },
+    "anchors": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/SessionAnchor" }
+    },
+    "measurements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["measurement_id", "method", "distance_m"],
+        "properties": {
+          "measurement_id": { "type": "string" },
+          "label": { "type": "string" },
+          "method": { "type": "string", "enum": ["arkit_raycast", "laser_meter", "steel_tape"] },
+          "point_a_session": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+          "point_b_session": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+          "distance_m": { "type": "number", "minimum": 0 },
+          "estimated_accuracy_mm": { "type": ["number", "null"] }
+        }
+      }
+    },
+    "annotations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["annotation_id", "label"],
+        "properties": {
+          "annotation_id": { "type": "string" },
+          "frame_id": { "type": ["string", "null"] },
+          "layer": { "type": ["string", "null"] },
+          "label": { "type": "string" },
+          "linked_element_id": { "type": ["string", "null"] },
+          "position_session": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+          "notes": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["relative_path", "sha256", "size_bytes"],
+        "properties": {
+          "relative_path": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "size_bytes": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "FrameObservation": {
+      "type": "object",
+      "required": [
+        "frame_id",
+        "image_path",
+        "captured_at_utc",
+        "image_width",
+        "image_height",
+        "exif_orientation"
+      ],
+      "properties": {
+        "frame_id": { "type": "string" },
+        "image_path": { "type": "string" },
+        "captured_at_utc": { "type": "string", "format": "date-time" },
+        "arkit_monotonic_timestamp_s": { "type": ["number", "null"] },
+        "image_width": { "type": "integer", "minimum": 1 },
+        "image_height": { "type": "integer", "minimum": 1 },
+        "exif_orientation": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "tracking_state": {
+          "type": ["string", "null"],
+          "enum": ["normal", "limited_initializing", "limited_relocalizing", "limited_excessive_motion", "limited_insufficient_features", "not_available", null]
+        },
+        "world_mapping_status": {
+          "type": ["string", "null"],
+          "enum": ["not_available", "limited", "extending", "mapped", null]
+        },
+        "frame_convention": {
+          "type": ["string", "null"],
+          "enum": ["arkit_cam_to_arkit_world", "cv_cam_to_building", null]
+        },
+        "camera_to_session_4x4": {
+          "type": ["array", "null"],
+          "description": "Row-major 4x4 homogeneous transform matrix (16 floats).",
+          "items": { "type": "number" },
+          "minItems": 16,
+          "maxItems": 16
+        },
+        "intrinsics": {
+          "type": ["object", "null"],
+          "required": ["fx", "fy", "cx", "cy", "source"],
+          "properties": {
+            "fx": { "type": "number", "exclusiveMinimum": 0 },
+            "fy": { "type": "number", "exclusiveMinimum": 0 },
+            "cx": { "type": "number" },
+            "cy": { "type": "number" },
+            "distortion_model": { "type": ["string", "null"], "enum": ["none", "brown_conrady", "fisheye", null] },
+            "distortion_coeffs": { "type": "array", "items": { "type": "number" } },
+            "source": { "type": "string", "enum": ["arkit_frame", "exif_estimated", "calibrated_lab", "bundle_adjusted"] }
+          }
+        },
+        "depth": {
+          "type": ["object", "null"],
+          "required": ["depth_path", "width", "height", "encoding"],
+          "properties": {
+            "depth_path": { "type": "string" },
+            "confidence_path": { "type": ["string", "null"] },
+            "width": { "type": "integer", "minimum": 1 },
+            "height": { "type": "integer", "minimum": 1 },
+            "encoding": { "type": "string", "enum": ["float32_meters_le_zlib", "float32_meters_le_raw", "uint16_mm_png"] }
+          }
+        },
+        "location_prior": {
+          "type": ["object", "null"],
+          "properties": {
+            "latitude_deg": { "type": "number" },
+            "longitude_deg": { "type": "number" },
+            "altitude_m": { "type": ["number", "null"] },
+            "horizontal_accuracy_m": { "type": ["number", "null"] },
+            "vertical_accuracy_m": { "type": ["number", "null"] },
+            "true_heading_deg": { "type": ["number", "null"] },
+            "heading_accuracy_deg": { "type": ["number", "null"] }
+          }
+        },
+        "raw_exif_json": { "type": ["object", "null"] }
+      }
+    },
+    "SessionAnchor": {
+      "type": "object",
+      "required": ["anchor_id", "name", "transform_4x4"],
+      "properties": {
+        "anchor_id": { "type": "string" },
+        "name": { "type": "string" },
+        "control_point_id": { "type": ["string", "null"] },
+        "anchor_kind": { "type": "string", "enum": ["architectural_landmark", "apriltag", "equipment", "custom"] },
+        "transform_4x4": { "type": "array", "items": { "type": "number" }, "minItems": 16, "maxItems": 16 }
+      }
+    }
+  }
+}

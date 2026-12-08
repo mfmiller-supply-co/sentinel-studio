@@ -1,0 +1,151 @@
+# Sentinel Residential Digital Twin — Source Material Inventory Template
+# Copy this file to `source_material_inventory.toml` (or per-session manifests) as real source material arrives.
+# Do NOT invent or fabricate entries for the real house in this template.
+
+[metadata]
+schema_version = "1.0.0"
+property_id = "house_primary"
+created_date = "2026-12-06"
+nas_root_uri = "smb://nas.local/sentinel-twin/01_raw"
+notes = "Master catalog of all physical source material collected for progressive digital twin refinement."
+
+# ============================================================================
+# 1. ARCHITECTURAL DRAWINGS, SURVEYS & PROPERTY DOCUMENTS
+# ============================================================================
+[[sources]]
+source_id = "SRC-PLAN-001"
+category = "architectural_plan" # architectural_plan | property_survey | lidar_scan | roomplan | photogrammetry | framing_photo | interior_photo | exterior_photo | electrical_doc | hvac_doc | plumbing_doc | network_doc | equipment_manual | reference_measurement
+status = "pending"              # pending | captured | ingested | verified | superseded
+zone = "multi"                  # site | ext | fl00 | fl01 | fl02 | attic | garage | fl00-fl01 | multi
+space = "whole-house"
+description = "Original architectural floor plans and elevations (PDF or DWG)"
+capture_date = ""               # YYYY-MM-DD (blank until received)
+capture_device = ""             # e.g., "Builder CAD Export", "Flatbed Scanner 300 DPI"
+nas_relative_path = ""          # e.g., "01_raw/20261210_plans/20180415_multi_as-built-plans_plan_01.pdf"
+sha256 = ""                     # Populated automatically by asset-manifest-cli
+file_format = "pdf"
+expected_accuracy_mm = 25       # Plans often differ slightly from as-built framing; verify with laser
+verification_tier = "documented" # measured | documented | inferred | unknown
+linked_elements = []            # Canonical sentinel_element_id values once modeled
+notes = ""
+
+[[sources]]
+source_id = "SRC-SURVEY-001"
+category = "property_survey"
+status = "pending"
+zone = "site"
+space = "lot-boundary"
+description = "Property plat / boundary survey / septic & well site plan"
+capture_date = ""
+capture_device = ""
+nas_relative_path = ""
+sha256 = ""
+file_format = "pdf"
+expected_accuracy_mm = 150
+verification_tier = "documented"
+linked_elements = []
+notes = ""
+
+# ============================================================================
+# 2. INTERIOR LIDAR & ROOMPLAN SCANS (iPhone 18 Pro)
+# ============================================================================
+[[sources]]
+source_id = "SRC-SCAN-TEMPLATE-001"
+category = "lidar_scan"
+status = "pending"
+zone = "fl01"
+space = "example-room"
+description = "Template entry — duplicate per room and stairwell bridge"
+capture_date = ""
+capture_device = "iPhone 18 Pro"
+capture_app = "3D Scanner App / Scaniverse"
+export_settings = "LAS high-density RGB + RoomPlan USDZ"
+nas_relative_path = ""
+sha256 = ""
+file_format = "las"
+expected_accuracy_mm = 20
+verification_tier = "measured"
+loop_closed = false
+overlap_bridge_zones = []       # e.g., ["fl01_hall-main"]
+qc_passed = false
+linked_elements = []
+notes = "Verify no double walls and spot-check against laser measurement before marking qc_passed=true."
+
+# ============================================================================
+# 3. EXTERIOR & OBJECT PHOTOGRAMMETRY SETS
+# ============================================================================
+[[sources]]
+source_id = "SRC-PHOTOGRAM-001"
+category = "photogrammetry"
+status = "pending"
+zone = "ext"
+space = "house-orbit-ring1"
+description = "Full exterior 3-ring photogrammetry photo set (overcast, leaf-off preferred)"
+capture_date = ""
+capture_device = "iPhone 18 Pro (1x Main Wide, AE/AF locked)"
+image_count = 0
+lighting_conditions = ""        # e.g., "overcast_even"
+nas_relative_path = ""
+sha256 = ""                     # Manifest hash for photo set directory
+file_format = "heic"
+expected_accuracy_mm = 25
+verification_tier = "measured"
+scale_control_refs = []         # e.g., ["MEAS-EXT-001", "MEAS-EXT-002"]
+linked_elements = []
+notes = ""
+
+# ============================================================================
+# 4. FRAMING & CONSTRUCTION PHOTOGRAPHS
+# ============================================================================
+[[sources]]
+source_id = "SRC-FRAMING-001"
+category = "framing_photo"
+status = "pending"
+zone = "fl01"
+space = "example-wall"
+description = "Pre-drywall framing/rough-in photos showing studs, wiring, plumbing, and ducts"
+capture_date = ""
+capture_device = ""
+nas_relative_path = ""
+sha256 = ""
+file_format = "jpg"
+expected_accuracy_mm = 50
+verification_tier = "documented"
+linked_elements = []            # e.g., ["wl_fl1_kitchen_north"]
+notes = "Tag with target wall ID and rough camera direction (facing N/S/E/W)."
+
+# ============================================================================
+# 5. INFRASTRUCTURE & EQUIPMENT DOCUMENTATION
+# ============================================================================
+[[sources]]
+source_id = "SRC-ELEC-001"
+category = "electrical_doc"
+status = "pending"
+zone = "fl00"
+space = "elec-panel-main"
+description = "Main electrical panel photo, breaker directory, and circuit mapping"
+capture_date = ""
+capture_device = "iPhone 18 Pro"
+nas_relative_path = ""
+sha256 = ""
+file_format = "heic"
+expected_accuracy_mm = 10
+verification_tier = "documented"
+linked_elements = []
+notes = ""
+
+# ============================================================================
+# 6. PHYSICAL REFERENCE MEASUREMENTS (GROUND TRUTH)
+# ============================================================================
+[[reference_measurements]]
+meas_id = "MEAS-TEMPLATE-001"
+zone = "fl01"
+space = "example-room"
+feature = "north_to_south_wall_span_at_1200mm"
+measured_value_mm = 0.0
+instrument = "laser_distance_meter" # laser_distance_meter | steel_tape | caliper
+instrument_tolerance_mm = 2.0
+capture_date = ""
+from_element_id = ""
+to_element_id = ""
+notes = "Ground-truth control measurement used to validate LiDAR/photogrammetry scale and drift."

@@ -1,0 +1,131 @@
+:root {
+  --bg0-h: #1d2021;
+  --bg0: #282828;
+  --bg1: #3c3836;
+  --bg2: #504945;
+  --fg0: #fbf1c7;
+  --fg1: #ebdbb2;
+  --gray: #a89984;
+  --orange: #fe8019;
+  --yellow: #fabd2f;
+  --green: #b8bb26;
+  --aqua: #8ec07c;
+  --blue: #83a598;
+  --purple: #d3869b;
+  --red: #fb4934;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--bg0-h);
+  color: var(--fg1);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.mono {
+  font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--bg2);
+  background: var(--bg1);
+  color: var(--fg1);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.btn:hover {
+  border-color: var(--orange);
+  background: #46403d;
+}
+
+.btn-primary {
+  background: var(--orange);
+  color: var(--bg0-h);
+  border-color: var(--orange);
+}
+
+.btn-primary:hover {
+  background: #ff9438;
+  border-color: #ff9438;
+}
+
+.btn-green {
+  background: var(--green);
+  color: var(--bg0-h);
+  border-color: var(--green);
+}
+
+.btn-green:hover {
+  filter: brightness(1.08);
+}
+
+.btn-danger {
+  background: transparent;
+  color: var(--red);
+  border-color: rgba(251, 73, 52, 0.45);
+}
+
+.btn-danger:hover {
+  background: rgba(251, 73, 52, 0.14);
+}
+
+.card {
+  background: var(--bg0);
+  border: 1px solid var(--bg2);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.input {
+  width: 100%;
+  background: var(--bg0-h);
+  border: 1px solid var(--bg2);
+  border-radius: 9px;
+  padding: 8px 10px;
+  color: var(--fg1);
+  font-size: 12px;
+  outline: none;
+}
+
+.input:focus {
+  border-color: var(--orange);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg0-h);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--bg2);
+  border-radius: 999px;
+}

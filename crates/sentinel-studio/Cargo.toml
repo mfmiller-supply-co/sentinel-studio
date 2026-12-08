@@ -1,0 +1,23 @@
+[package]
+name = "sentinel-studio"
+version = "1.0.0"
+edition = "2021"
+description = "Flagship Native macOS GPUI + wgpu Metal PBR Sentinel Studio: real-time .glb PBR rendering, 2D CAD, Diesel SQLite, nalgebra registration, Ollama/MLX/Gemini Vision, iOS LAN Ingest, and .stwin export."
+
+[dependencies]
+bytemuck = { version = "1.21", features = ["derive"] }
+clap = { version = "4.5", features = ["derive"] }
+diesel = { version = "2.2", features = ["sqlite"] }
+gltf = { version = "1.4", features = ["import", "utils", "names", "extras"] }
+gpui = { version = "0.2.2", features = ["runtime_shaders"] }
+image = "0.25"
+nalgebra = "0.33"
+pollster = "0.4"
+qrcode = { version = "0.14", default-features = false }
+rfd = "0.15"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+smallvec = "1.13"
+tokio = { version = "1.43", features = ["rt-multi-thread", "macros"] }
+wgpu = "24"
+sentinel-twin = { path = "../sentinel-twin" }

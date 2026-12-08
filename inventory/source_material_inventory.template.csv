@@ -1,0 +1,12 @@
+source_id,category,status,zone,space,description,capture_date,capture_device,nas_relative_path,sha256,file_format,verification_tier,expected_accuracy_mm,qc_passed,linked_elements,notes
+SRC-PLAN-001,architectural_plan,pending,multi,whole-house,"Original architectural floor plans and elevations",,,,pdf,documented,25,false,,"Builder PDF/DWG or 300 DPI scan"
+SRC-SURVEY-001,property_survey,pending,site,lot-boundary,"Property survey / plat / septic & well map",,,,pdf,documented,150,false,,"Include datum/north arrow if present"
+SRC-SCAN-FL01-001,lidar_scan,pending,fl01,hall-main,"Main floor hallway spine scan (LAS + RoomPlan USDZ)",,"iPhone 18 Pro",,las,measured,20,false,,"Peek 1.5m into every adjoining room doorway"
+SRC-SCAN-BRIDGE-001,lidar_scan,pending,fl01-fl02,stair-main,"Continuous stairwell bridge scan connecting fl01 to fl02",,"iPhone 18 Pro",,las,measured,25,false,,"Include 2m landing overlap top and bottom"
+SRC-PHOTOGRAM-EXT-001,photogrammetry,pending,ext,house-orbit,"3-ring exterior photogrammetry set (overcast/leaf-off)",,"iPhone 18 Pro",,heic,measured,25,false,,"Attach 3 exterior laser scale spans"
+SRC-FRAMING-001,framing_photo,pending,fl01,example-wall,"Pre-drywall framing/MEP rough-in photographs",,,,jpg,documented,50,false,,"Record wall slug and viewing direction"
+SRC-ELEC-001,electrical_doc,pending,fl00,elec-panel-main,"Main electrical panel photo & breaker directory",,"iPhone 18 Pro",,heic,documented,10,false,,"Verify every breaker label legible at 100% zoom"
+SRC-NET-001,network_doc,pending,fl00,net-rack,"Patch panel, switch port map, and wall jack labels",,"iPhone 18 Pro",,heic,documented,10,false,,"Map patch port -> cable ID -> wall jack"
+SRC-PLUMB-001,plumbing_doc,pending,fl00,mech-room,"Main water shutoff, pressure tank/well, water heater, manifold",,"iPhone 18 Pro",,heic,documented,15,false,,"Include shutoff valve tag photos"
+SRC-HVAC-001,hvac_doc,pending,fl00,mech-room,"Heat pump, air handler, zone dampers, and ductwork photos + manuals",,"iPhone 18 Pro",,pdf,documented,20,false,,"Capture model/serial nameplates"
+MEAS-FLOOR-001,reference_measurement,pending,fl01-fl02,stair-main,"Floor-to-floor vertical rise (fl01 FFL to fl02 FFL)",,"Laser distance meter",,csv,measured,3,false,,"Critical vertical datum control"

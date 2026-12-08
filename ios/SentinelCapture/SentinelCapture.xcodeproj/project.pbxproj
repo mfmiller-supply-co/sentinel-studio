@@ -1,0 +1,399 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		041243094B907AC65D7AADDB /* SentinelStorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79CE96596C6DDAD5C6ADFC4D /* SentinelStorageManager.swift */; };
+		2A65E63466F179E632AD76DA /* SentinelSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A07BA8FE7F2251C7D48C96AF /* SentinelSettingsView.swift */; };
+		31C08F2B1D5059A7BFA8E2A9 /* SharedARCameraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 494F2E63662109681963388E /* SharedARCameraView.swift */; };
+		36001ED6C335307FCCC7E985 /* ObjectScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17C52D0D870565B717085F86 /* ObjectScannerView.swift */; };
+		44269D230DF63BC7C494C1E4 /* UnifiedRoomScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F31F30953EFF99312ED4CEAC /* UnifiedRoomScannerView.swift */; };
+		445C53388E7F3B025B2BFAF6 /* CapturePackageWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 643F064CFEFC75A7B4559803 /* CapturePackageWriter.swift */; };
+		4EED331E5D978D02A58B7AAA /* PackageStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD9E7F1B3315AC6BDCB67742 /* PackageStore.swift */; };
+		59F3C7903CB0B38CE64CD12C /* CaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8B8EB2DDDA37D4DB7999DA3 /* CaptureView.swift */; };
+		6CA097102DEE86DF17B75F43 /* SentinelTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 914109A90B9D09F86EE94FE8 /* SentinelTheme.swift */; };
+		6D165772983FC9E549798796 /* RoomPlanCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 695148BC0A7C73B1A3382421 /* RoomPlanCaptureView.swift */; };
+		6D5398DEA731F550D730A3E8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C1C7375CB80B416FBA531CED /* Assets.xcassets */; };
+		74D7D4450B1F08E1F5C99502 /* VoiceTagRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07E1462B29A6B9D259449A81 /* VoiceTagRecorder.swift */; };
+		7D28D7050E6850751245EBC9 /* PackageSchemaModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FD2ABA5BF30B2DE32866815 /* PackageSchemaModels.swift */; };
+		914B2D259E15797A9458E2D0 /* SessionsBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F474FE6A756B6ABFB88CA2F3 /* SessionsBrowserView.swift */; };
+		A0FD269D0FC4EF2469BF4B6D /* SentinelCaptureApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D6649BA29DD6352D878A6F8 /* SentinelCaptureApp.swift */; };
+		AA1F6C05D3BC426BF410E954 /* FieldGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 829C5EC3166D131299FD8BE7 /* FieldGuideView.swift */; };
+		B3A75A68F614D543D587A8F9 /* OutdoorCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 735224272AD2B9DB31EDCE18 /* OutdoorCaptureView.swift */; };
+		B501CA5429A3FFF794613AA6 /* CaptureSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB5B62D361668F90EE70E255 /* CaptureSessionManager.swift */; };
+		CE95243699E3B360199016B8 /* MultiRoomStructureStitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FC7DCF5F572CD435670CCEF /* MultiRoomStructureStitcher.swift */; };
+		E2C51F66BFBB4CE1346757C2 /* LanUploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C5A747D58710590C6069C97 /* LanUploader.swift */; };
+		E8F6915CD3BFE5B865813498 /* SceneMeshExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A911876D840AE5A8EDB642D5 /* SceneMeshExporter.swift */; };
+		F62CA71309DA663508E49ABD /* AprilTag36h11Detector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9983AA6255C12CB9374F549B /* AprilTag36h11Detector.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		07E1462B29A6B9D259449A81 /* VoiceTagRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTagRecorder.swift; sourceTree = "<group>"; };
+		0804EB564C274330A779BBCF /* SentinelCapture.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SentinelCapture.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		17C52D0D870565B717085F86 /* ObjectScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObjectScannerView.swift; sourceTree = "<group>"; };
+		3FC7DCF5F572CD435670CCEF /* MultiRoomStructureStitcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiRoomStructureStitcher.swift; sourceTree = "<group>"; };
+		494F2E63662109681963388E /* SharedARCameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedARCameraView.swift; sourceTree = "<group>"; };
+		4C5A747D58710590C6069C97 /* LanUploader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanUploader.swift; sourceTree = "<group>"; };
+		4D6649BA29DD6352D878A6F8 /* SentinelCaptureApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SentinelCaptureApp.swift; sourceTree = "<group>"; };
+		4FD2ABA5BF30B2DE32866815 /* PackageSchemaModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageSchemaModels.swift; sourceTree = "<group>"; };
+		643F064CFEFC75A7B4559803 /* CapturePackageWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturePackageWriter.swift; sourceTree = "<group>"; };
+		695148BC0A7C73B1A3382421 /* RoomPlanCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomPlanCaptureView.swift; sourceTree = "<group>"; };
+		735224272AD2B9DB31EDCE18 /* OutdoorCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutdoorCaptureView.swift; sourceTree = "<group>"; };
+		79CE96596C6DDAD5C6ADFC4D /* SentinelStorageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SentinelStorageManager.swift; sourceTree = "<group>"; };
+		829C5EC3166D131299FD8BE7 /* FieldGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldGuideView.swift; sourceTree = "<group>"; };
+		914109A90B9D09F86EE94FE8 /* SentinelTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SentinelTheme.swift; sourceTree = "<group>"; };
+		9983AA6255C12CB9374F549B /* AprilTag36h11Detector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AprilTag36h11Detector.swift; sourceTree = "<group>"; };
+		A07BA8FE7F2251C7D48C96AF /* SentinelSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SentinelSettingsView.swift; sourceTree = "<group>"; };
+		A911876D840AE5A8EDB642D5 /* SceneMeshExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneMeshExporter.swift; sourceTree = "<group>"; };
+		C1C7375CB80B416FBA531CED /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		DD9E7F1B3315AC6BDCB67742 /* PackageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageStore.swift; sourceTree = "<group>"; };
+		F31F30953EFF99312ED4CEAC /* UnifiedRoomScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedRoomScannerView.swift; sourceTree = "<group>"; };
+		F474FE6A756B6ABFB88CA2F3 /* SessionsBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionsBrowserView.swift; sourceTree = "<group>"; };
+		F8B8EB2DDDA37D4DB7999DA3 /* CaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureView.swift; sourceTree = "<group>"; };
+		FB5B62D361668F90EE70E255 /* CaptureSessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureSessionManager.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1D2CDFC4BE521F0008B6353D /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				9983AA6255C12CB9374F549B /* AprilTag36h11Detector.swift */,
+				643F064CFEFC75A7B4559803 /* CapturePackageWriter.swift */,
+				FB5B62D361668F90EE70E255 /* CaptureSessionManager.swift */,
+				F8B8EB2DDDA37D4DB7999DA3 /* CaptureView.swift */,
+				829C5EC3166D131299FD8BE7 /* FieldGuideView.swift */,
+				4C5A747D58710590C6069C97 /* LanUploader.swift */,
+				3FC7DCF5F572CD435670CCEF /* MultiRoomStructureStitcher.swift */,
+				17C52D0D870565B717085F86 /* ObjectScannerView.swift */,
+				735224272AD2B9DB31EDCE18 /* OutdoorCaptureView.swift */,
+				4FD2ABA5BF30B2DE32866815 /* PackageSchemaModels.swift */,
+				DD9E7F1B3315AC6BDCB67742 /* PackageStore.swift */,
+				695148BC0A7C73B1A3382421 /* RoomPlanCaptureView.swift */,
+				A911876D840AE5A8EDB642D5 /* SceneMeshExporter.swift */,
+				4D6649BA29DD6352D878A6F8 /* SentinelCaptureApp.swift */,
+				A07BA8FE7F2251C7D48C96AF /* SentinelSettingsView.swift */,
+				79CE96596C6DDAD5C6ADFC4D /* SentinelStorageManager.swift */,
+				914109A90B9D09F86EE94FE8 /* SentinelTheme.swift */,
+				F474FE6A756B6ABFB88CA2F3 /* SessionsBrowserView.swift */,
+				494F2E63662109681963388E /* SharedARCameraView.swift */,
+				F31F30953EFF99312ED4CEAC /* UnifiedRoomScannerView.swift */,
+				07E1462B29A6B9D259449A81 /* VoiceTagRecorder.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		799473A2C7A63C5628ED6D20 = {
+			isa = PBXGroup;
+			children = (
+				E8B113B4FE92F8B67A057A39 /* Resources */,
+				1D2CDFC4BE521F0008B6353D /* Sources */,
+				EDD6A0F88D14BFBE9718A29A /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E8B113B4FE92F8B67A057A39 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				C1C7375CB80B416FBA531CED /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		EDD6A0F88D14BFBE9718A29A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0804EB564C274330A779BBCF /* SentinelCapture.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D02799687231A894107A177A /* SentinelCapture */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7FA611CBFE0A2BDA6836129A /* Build configuration list for PBXNativeTarget "SentinelCapture" */;
+			buildPhases = (
+				F4D8C3DBE121EC63D2C34D98 /* Sources */,
+				FF007AB31DC740DB2F34C46A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SentinelCapture;
+			packageProductDependencies = (
+			);
+			productName = SentinelCapture;
+			productReference = 0804EB564C274330A779BBCF /* SentinelCapture.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A5D69227EEBF97A46EB3DE65 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					D02799687231A894107A177A = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = F83216D6D6EA71A2B7B28DA3 /* Build configuration list for PBXProject "SentinelCapture" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 799473A2C7A63C5628ED6D20;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = EDD6A0F88D14BFBE9718A29A /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D02799687231A894107A177A /* SentinelCapture */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		FF007AB31DC740DB2F34C46A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6D5398DEA731F550D730A3E8 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F4D8C3DBE121EC63D2C34D98 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F62CA71309DA663508E49ABD /* AprilTag36h11Detector.swift in Sources */,
+				445C53388E7F3B025B2BFAF6 /* CapturePackageWriter.swift in Sources */,
+				B501CA5429A3FFF794613AA6 /* CaptureSessionManager.swift in Sources */,
+				59F3C7903CB0B38CE64CD12C /* CaptureView.swift in Sources */,
+				AA1F6C05D3BC426BF410E954 /* FieldGuideView.swift in Sources */,
+				E2C51F66BFBB4CE1346757C2 /* LanUploader.swift in Sources */,
+				CE95243699E3B360199016B8 /* MultiRoomStructureStitcher.swift in Sources */,
+				36001ED6C335307FCCC7E985 /* ObjectScannerView.swift in Sources */,
+				B3A75A68F614D543D587A8F9 /* OutdoorCaptureView.swift in Sources */,
+				7D28D7050E6850751245EBC9 /* PackageSchemaModels.swift in Sources */,
+				4EED331E5D978D02A58B7AAA /* PackageStore.swift in Sources */,
+				6D165772983FC9E549798796 /* RoomPlanCaptureView.swift in Sources */,
+				E8F6915CD3BFE5B865813498 /* SceneMeshExporter.swift in Sources */,
+				A0FD269D0FC4EF2469BF4B6D /* SentinelCaptureApp.swift in Sources */,
+				2A65E63466F179E632AD76DA /* SentinelSettingsView.swift in Sources */,
+				041243094B907AC65D7AADDB /* SentinelStorageManager.swift in Sources */,
+				6CA097102DEE86DF17B75F43 /* SentinelTheme.swift in Sources */,
+				914B2D259E15797A9458E2D0 /* SessionsBrowserView.swift in Sources */,
+				31C08F2B1D5059A7BFA8E2A9 /* SharedARCameraView.swift in Sources */,
+				44269D230DF63BC7C494C1E4 /* UnifiedRoomScannerView.swift in Sources */,
+				74D7D4450B1F08E1F5C99502 /* VoiceTagRecorder.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		1CA8F4F9CD62196A3F6AE2CA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				INFOPLIST_FILE = Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.sentinel.capture;
+				PRODUCT_NAME = SentinelCapture;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		607B851AE4494F76821EE4C7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				INFOPLIST_FILE = Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.sentinel.capture;
+				PRODUCT_NAME = SentinelCapture;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		77688DB096EA3D335C412095 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		BEAC13E331D3B937BCF3D841 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7FA611CBFE0A2BDA6836129A /* Build configuration list for PBXNativeTarget "SentinelCapture" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1CA8F4F9CD62196A3F6AE2CA /* Debug */,
+				607B851AE4494F76821EE4C7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F83216D6D6EA71A2B7B28DA3 /* Build configuration list for PBXProject "SentinelCapture" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				77688DB096EA3D335C412095 /* Debug */,
+				BEAC13E331D3B937BCF3D841 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A5D69227EEBF97A46EB3DE65 /* Project object */;
+}

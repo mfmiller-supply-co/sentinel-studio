@@ -1,0 +1,8 @@
+[package]
+name = "sentinel-spatial-core-poc"
+version = "0.1.0"
+edition = "2021"
+description = "Phase 0 PoC: Canonical Z-up/Y-up transforms, provenance invariants, dimensional QC math, and GLB emitter with stable Sentinel IDs."
+
+[dependencies]
+# Intentionally zero external crates so Phase 0 PoC compiles offline cleanly.

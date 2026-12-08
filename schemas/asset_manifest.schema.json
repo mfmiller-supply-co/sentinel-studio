@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinel.local/schemas/digital-twin/asset-manifest.v1.json",
+  "title": "Sentinel Digital Twin Asset Manifest",
+  "description": "Content-addressed manifest linking Git-tracked metadata to immutable binary assets on the local NAS.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "manifest_id",
+    "tier",
+    "created_at",
+    "nas_root_hint",
+    "assets"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "manifest_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{2,80}$"
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "01_raw",
+        "02_processed",
+        "03_reconstructions",
+        "04_canonical",
+        "05_runtime",
+        "06_previews",
+        "07_archive"
+      ]
+    },
+    "release_version": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-zA-Z0-9.]+)?$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "nas_root_hint": {
+      "type": "string"
+    },
+    "parent_manifests": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Upstream manifest_ids used to derive this processed/runtime manifest."
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "relative_path",
+          "sha256",
+          "size_bytes",
+          "modality",
+          "zone",
+          "verification_tier",
+          "status"
+        ],
+        "properties": {
+          "relative_path": { "type": "string" },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "modality": {
+            "type": "string",
+            "enum": [
+              "plan", "survey", "roomplan", "lidar", "photo", "framing",
+              "doc", "manual", "meas", "panel", "thermal", "ifc", "glb", "manifest"
+            ]
+          },
+          "zone": { "type": "string" },
+          "space": { "type": "string" },
+          "capture_date": { "type": ["string", "null"] },
+          "capture_device": { "type": ["string", "null"] },
+          "verification_tier": {
+            "type": "string",
+            "enum": ["measured", "documented", "inferred", "unknown"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "superseded", "archived"]
+          },
+          "linked_elements": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "notes": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

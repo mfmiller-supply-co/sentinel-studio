@@ -1,0 +1,65 @@
+name: SentinelCapture
+options:
+  bundleIdPrefix: local.sentinel
+  deploymentTarget:
+    iOS: "18.0"
+  xcodeVersion: "16.0"
+
+targets:
+  SentinelCapture:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: Sources
+      - path: Resources/Assets.xcassets
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Sentinel Capture
+        CFBundleShortVersionString: "0.7.0"
+        CFBundleVersion: "13"
+        CFBundleURLTypes:
+          - CFBundleURLName: local.sentinel.capture
+            CFBundleURLSchemes:
+              - sentinel
+        NSUbiquitousContainers:
+          iCloud.local.sentinel.capture:
+            NSUbiquitousContainerIsDocumentScopePublic: true
+            NSUbiquitousContainerName: Sentinel Capture
+            NSUbiquitousContainerSupportedFolderLevels: Any
+        LSRequiresIPhoneOS: true
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UIRequiresFullScreen: true
+        UIUserInterfaceStyle: Dark
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UIRequiredDeviceCapabilities:
+          - arkit
+          - lidar-scanner
+        NSCameraUsageDescription: "Sentinel Capture uses the camera and LiDAR sensor to record spatially registered photos, depth maps, and room geometry locally."
+        NSMicrophoneUsageDescription: "Sentinel Capture records hands-free walk-and-talk voice notes to tag equipment and plumbing/electrical connections during a room scan."
+        NSSpeechRecognitionUsageDescription: "Sentinel Capture transcribes your spoken equipment notes on-device into 3D pose-anchored annotations."
+        NSLocationWhenInUseUsageDescription: "Sentinel Capture records GPS and compass heading as an initial geographic prior for outdoor and whole-property alignment."
+        NSLocalNetworkUsageDescription: "Sentinel Capture discovers your local Sentinel server over Bonjour and transfers capture packages over your home LAN."
+        NSBonjourServices:
+          - "_sentinel-capture._tcp"
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.sentinel.capture
+        PRODUCT_NAME: SentinelCapture
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""

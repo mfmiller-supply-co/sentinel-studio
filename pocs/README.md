@@ -1,0 +1,10 @@
+# Phase 0 Technical Proofs of Concept
+
+These three isolated, offline-verifiable PoCs validate our highest-risk Phase 0 architectural assumptions using **explicitly labeled synthetic calibration fixtures** (no house geometry is fabricated).
+
+| PoC | Stack | What It Validates | Run Command |
+| :--- | :--- | :--- | :--- |
+| **[spatial-core-poc](spatial-core-poc/)** | Rust (zero external crates) | Canonical Z-up ↔ glTF Y-up orthogonal transforms, epistemic provenance invariants, laser vs. LiDAR dimensional QC math (`PASS`/`WARN`/`FAIL`), and spec-compliant binary `.glb` emission with embedded `extras.sentinel_id` | `cargo test --manifest-path digital-twin/pocs/spatial-core-poc/Cargo.toml` |
+| **[semantic-graph-poc](semantic-graph-poc/)** | SQLite + Python (`sqlite3`) | Executes `schemas/migrations/0001_digital_twin_core/up.sql` verbatim, verifies all **8 core spatial & infrastructure queries** (devices, circuits, Ethernet trace, water shutoff, HVAC zone, outage impact with/without generator backup, wall framing photos, asset maintenance), validates 3D `R*Tree` bounding-box indexing, and tests `down.sql` rollback | `python digital-twin/pocs/semantic-graph-poc/verify_queries.py` |
+| **[asset-manifest-poc](asset-manifest-poc/)** | Python (`hashlib`, `json`, `re`) | Enforces `inventory/naming_conventions.md`, builds SHA-256 content-addressed manifests matching `schemas/asset_manifest.schema.json`, and detects bit-rot/tampering | `python digital-twin/pocs/asset-manifest-poc/test_manifest_tool.py` |
+| **[spatial-registration-poc](spatial-registration-poc/)** | Python + NumPy + SQLite | Verifies all 8 coordinate frame transforms (`WGS84`↔`Property`↔`Building`↔`Floor`↔`Blueprint`↔`ARKit`↔`Camera`↔`glTF`), Blueprint-to-LiDAR `Sim(2)` & ARKit-to-Building `SE(3)` Kabsch/LOOCV alignment, Historical Photo PnP + photo-to-wall projection, `.scpkg` validation, and `0002_spatial_observations` DB migration & coverage-gap queries | `python digital-twin/pocs/spatial-registration-poc/verify_registration_suite.py` |

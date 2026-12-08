@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sentinel Digital Twin MCP Tool Definitions",
+  "version": "1.0.0",
+  "description": "MCP tools exposed by Sentinel's MCP Server to provide grounded spatial, infrastructure, provenance, and documentation context.",
+  "tools": [
+    {
+      "name": "twin_search",
+      "description": "Search physical rooms, walls, equipment, electrical circuits, plumbing valves, network jacks, or Sentinel devices by keyword and optional infrastructure layer.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["query"],
+        "properties": {
+          "query": { "type": "string", "description": "Free-text search term (e.g. 'main shutoff', 'kitchen', 'breaker 14', 'patch P07')." },
+          "layer": {
+            "type": "string",
+            "enum": ["architectural", "electrical", "networking", "plumbing", "hvac", "security", "environmental", "energy", "property", "documentation"]
+          },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 15 }
+        }
+      }
+    },
+    {
+      "name": "twin_get_room_context",
+      "description": "Return a room's canonical geometry bounds, provenance, Sentinel devices located inside it, HVAC zone, serving electrical circuits, and associated documents.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["room_id"],
+        "properties": {
+          "room_id": { "type": "string", "description": "Canonical room sentinel_element_id (e.g. 'rm_fl01_kitchen')." },
+          "include_live_device_state": { "type": "boolean", "default": true }
+        }
+      }
+    },
+    {
+      "name": "twin_trace_electrical_circuit",
+      "description": "Trace an electrical circuit or breaker from its upstream panel/transfer switch to every connected outlet, switch, hardwired fixture, physical asset, and Sentinel device, including provenance tiers.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["circuit_node_id"],
+        "properties": {
+          "circuit_node_id": { "type": "string", "description": "System node ID for a breaker or circuit (e.g. 'el_ckt_main_14')." }
+        }
+      }
+    },
+    {
+      "name": "twin_analyze_power_outage",
+      "description": "Determine which electrical circuits, rooms, physical equipment, and Sentinel devices lose power during a utility outage, optionally simulating active generator or battery backup transfer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "backup_power_active": {
+            "type": "boolean",
+            "default": false,
+            "description": "If true, exclude circuits and equipment protected by generator/battery transfer switch."
+          },
+          "only_critical_or_connected": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    {
+      "name": "twin_trace_network_path",
+      "description": "Identify the structured Ethernet cable, patch panel port, switch port, and PoE source serving a wall jack, access point, camera, or networked device.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["node_id"],
+        "properties": {
+          "node_id": { "type": "string", "description": "Wall jack, cable, or device system_node_id (e.g. 'net_jck_office_01')." }
+        }
+      }
+    },
+    {
+      "name": "twin_locate_plumbing_shutoff",
+      "description": "Locate the main or branch water shutoff valve (room, 3D coordinates, access notes, photos) and list all downstream fixtures affected when closed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "valve_node_id": { "type": "string", "description": "Optional specific shutoff valve node ID. If omitted, returns all shutoff valves starting with main." },
+          "target_room_id": { "type": "string", "description": "Optional room ID to find the closest upstream shutoff valve(s)." }
+        }
+      }
+    },
+    {
+      "name": "twin_get_hvac_zone",
+      "description": "Identify the HVAC zone serving a room, including thermostat, temperature sensors, zone dampers, registers, and air handler/heat pump equipment.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["room_id"],
+        "properties": {
+          "room_id": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "twin_find_documentation",
+      "description": "Locate construction/framing photographs, architectural plans, panel photos, warranties, or manuals associated with a wall, room, or physical asset.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "spatial_element_id": { "type": "string", "description": "Wall, room, or structural element ID." },
+          "physical_asset_id": { "type": "string", "description": "Physical asset ID." },
+          "doc_category": {
+            "type": "string",
+            "enum": ["framing_photo", "interior_photo", "exterior_photo", "panel_photo", "architectural_plan", "property_survey", "equipment_manual", "warranty", "invoice", "inspection_report"]
+          }
+        }
+      }
+    },
+    {
+      "name": "twin_get_asset_maintenance",
+      "description": "Retrieve maintenance history, warranty expiration, equipment specs, and upcoming service due dates for a physical asset.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["physical_asset_id"],
+        "properties": {
+          "physical_asset_id": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "twin_find_spatial_observations",
+      "description": "Search persistent spatial photograph observations by room, wall/element, physical asset, capture date window, or registration status. Always returns explicit registration_status and positional/angular uncertainty so uncertain poses are never presented as verified coordinates.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "room_id": { "type": "string" },
+          "spatial_element_id": { "type": "string" },
+          "physical_asset_id": { "type": "string" },
+          "date_from": { "type": "string", "description": "ISO-8601 date lower bound (e.g. '2019-01-01')." },
+          "date_to": { "type": "string", "description": "ISO-8601 date upper bound." },
+          "registration_status": {
+            "type": "string",
+            "enum": ["geographically_estimated", "visually_registered", "sensor_tracked", "manually_registered", "physically_verified", "unresolved"]
+          },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 }
+        }
+      }
+    },
+    {
+      "name": "twin_get_photo_coverage_gaps",
+      "description": "Identify rooms, walls, or physical assets that have zero or stale registered photographic coverage so targeted follow-up captures can be planned in Sentinel Capture.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "floor_id": { "type": "string" },
+          "require_framing_photo": { "type": "boolean", "default": false },
+          "max_age_days": { "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  ]
+}
