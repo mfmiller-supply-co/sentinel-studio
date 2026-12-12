@@ -26,6 +26,36 @@ pub struct StwinArtifactEntry {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StwinCompressionStats {
+    pub codec: String,
+    pub tool: String,
+    pub glbs_total: usize,
+    pub glbs_compressed: usize,
+    pub glbs_skipped: usize,
+    pub bytes_before: usize,
+    pub bytes_after: usize,
+    pub saved_pct: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct StwinExportOptions {
+    /// When true (default), run post-export `gltfpack -cc` (`EXT_meshopt_compression` +
+    /// quantization + static mesh merging by material, preserving dynamic runtime mesh names
+    /// such as `WindowGlass*`, `SiteTerrain`, `TreeFoliage_*`, `TreeNeedles_*`, `TreeTrunk`,
+    /// and `LightBulbs_*`) on exported `.glb` assets before writing `release_manifest.json`
+    /// and `checksums.sha256`. Gracefully falls back to raw GLBs if `gltfpack` is unavailable.
+    pub compress_glbs: bool,
+}
+
+impl Default for StwinExportOptions {
+    fn default() -> Self {
+        Self {
+            compress_glbs: true,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StwinReleaseManifest {
     pub format: String,
     pub schema_version: String,
@@ -45,6 +75,8 @@ pub struct StwinReleaseManifest {
     pub materials_count: usize,
     #[serde(default)]
     pub events_count: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compression: Option<StwinCompressionStats>,
     pub artifacts: Vec<StwinArtifactEntry>,
 }
 
@@ -52,6 +84,20 @@ pub fn export_stwin_bundle(
     conn: &mut SqliteConnection,
     assets_dir: &Path,
     out_bundle_dir: &Path,
+) -> Result<StwinReleaseManifest, String> {
+    export_stwin_bundle_with_options(
+        conn,
+        assets_dir,
+        out_bundle_dir,
+        &StwinExportOptions::default(),
+    )
+}
+
+pub fn export_stwin_bundle_with_options(
+    conn: &mut SqliteConnection,
+    assets_dir: &Path,
+    out_bundle_dir: &Path,
+    options: &StwinExportOptions,
 ) -> Result<StwinReleaseManifest, String> {
     let scene: TwinSceneResponse = load_twin_scene(conn, assets_dir)?;
 
@@ -142,6 +188,15 @@ pub fn export_stwin_bundle(
     let (events_json_bytes, events_count) = load_or_synthesize_events_json(assets_dir, &scene);
     record_bytes("graph/events.json", &events_json_bytes)?;
 
+    // 9. Optional post-export gltfpack -cc compression (EXT_meshopt_compression + quantization +
+    //    static mesh merging by material while preserving dynamic runtime node/mesh names &
+    //    KHR_materials_emissive_strength) BEFORE writing release_manifest.json and checksums.sha256.
+    let compression = if options.compress_glbs {
+        optimize_exported_glbs_with_gltfpack(out_bundle_dir, &mut artifacts)
+    } else {
+        None
+    };
+
     artifacts.sort_by(|a, b| a.relative_path.cmp(&b.relative_path));
 
     let release_id = format!(
@@ -163,6 +218,7 @@ pub fn export_stwin_bundle(
         catalog_count,
         materials_count,
         events_count,
+        compression,
         artifacts: artifacts.clone(),
     };
 
@@ -188,6 +244,265 @@ pub fn export_stwin_bundle(
         .map_err(|e| format!("write checksums.sha256: {e}"))?;
 
     Ok(manifest)
+}
+
+/// Returns true if a glTF node/mesh name must be preserved verbatim for Sentinel Core / Studio
+/// runtime animations, seasonal shaders, glass tinting, or terrain hit-testing.
+pub fn should_preserve_gltf_name(name: &str) -> bool {
+    let lc = name.to_ascii_lowercase();
+    lc.contains("windowglass")
+        || lc.contains("doorglass")
+        || lc.contains("sidelightglass")
+        || lc == "siteterrain"
+        || lc == "site_lawn"
+        || lc.starts_with("treefoliage")
+        || lc.starts_with("treeneedles")
+        || lc.starts_with("treetrunk")
+        || lc.starts_with("lightbulb")
+        || lc.starts_with("holidaylights")
+        || lc.starts_with("bistrolights")
+        || lc.starts_with("entry_downlight")
+        || lc.starts_with("ext_sconce_glow")
+}
+
+/// Parses the JSON chunk of a GLB binary (`magic == b"glTF"`).
+fn parse_glb_json_chunk(raw: &[u8]) -> Option<(serde_json::Value, usize, &[u8])> {
+    if raw.len() < 20 || &raw[0..4] != b"glTF" {
+        return None;
+    }
+    let json_len = u32::from_le_bytes([raw[12], raw[13], raw[14], raw[15]]) as usize;
+    let json_type = u32::from_le_bytes([raw[16], raw[17], raw[18], raw[19]]);
+    if json_type != 0x4E4F_534A || raw.len() < 20 + json_len {
+        return None;
+    }
+    let json_val: serde_json::Value = serde_json::from_slice(&raw[20..20 + json_len]).ok()?;
+    let rest = &raw[20 + json_len..];
+    Some((json_val, json_len, rest))
+}
+
+fn glb_has_emissive_strength(raw: &[u8]) -> bool {
+    let Some((json_val, _, _)) = parse_glb_json_chunk(raw) else {
+        return false;
+    };
+    json_val
+        .get("materials")
+        .and_then(|m| m.as_array())
+        .map(|mats| {
+            mats.iter().any(|mat| {
+                mat.get("extensions")
+                    .and_then(|e| e.get("KHR_materials_emissive_strength"))
+                    .is_some()
+            })
+        })
+        .unwrap_or(false)
+}
+
+/// Strips `name` from static non-preserved nodes & meshes in a GLB JSON chunk so that
+/// `gltfpack -cc -ke -ce ext -kn` merges all static sub-meshes by material while keeping
+/// `WindowGlass*`, `SiteTerrain`, `TreeFoliage_*`, `TreeNeedles_*`, `TreeTrunk`, and `LightBulbs_*`
+/// intact with their exact runtime names.
+pub fn prepare_glb_for_selective_merge(raw: &[u8]) -> Vec<u8> {
+    let Some((mut json_val, _, rest)) = parse_glb_json_chunk(raw) else {
+        return raw.to_vec();
+    };
+    let mut changed = false;
+    for section in ["nodes", "meshes"] {
+        if let Some(arr) = json_val.get_mut(section).and_then(|v| v.as_array_mut()) {
+            for entry in arr.iter_mut() {
+                if let Some(obj) = entry.as_object_mut() {
+                    let keep = obj
+                        .get("name")
+                        .and_then(|n| n.as_str())
+                        .map(should_preserve_gltf_name)
+                        .unwrap_or(false);
+                    if !keep && obj.remove("name").is_some() {
+                        changed = true;
+                    }
+                }
+            }
+        }
+    }
+    if !changed {
+        return raw.to_vec();
+    }
+    let Ok(mut new_json) = serde_json::to_vec(&json_val) else {
+        return raw.to_vec();
+    };
+    while new_json.len() % 4 != 0 {
+        new_json.push(b' ');
+    }
+    let total_len = 12 + 8 + new_json.len() + rest.len();
+    let mut out = Vec::with_capacity(total_len);
+    out.extend_from_slice(&raw[0..8]); // magic + version
+    out.extend_from_slice(&(total_len as u32).to_le_bytes());
+    out.extend_from_slice(&(new_json.len() as u32).to_le_bytes());
+    out.extend_from_slice(&0x4E4F_534Au32.to_le_bytes());
+    out.extend_from_slice(&new_json);
+    out.extend_from_slice(rest);
+    out
+}
+
+fn find_gltfpack_binary() -> Option<(String, String)> {
+    let mut candidates: Vec<String> = Vec::new();
+    if let Ok(env_bin) = std::env::var("SENTINEL_GLTFPACK_BIN") {
+        let trimmed = env_bin.trim();
+        if !trimmed.is_empty() {
+            candidates.push(trimmed.to_string());
+        }
+    }
+    candidates.push("gltfpack".to_string());
+    candidates.push("/opt/homebrew/bin/gltfpack".to_string());
+    candidates.push("/usr/local/bin/gltfpack".to_string());
+
+    for cand in candidates {
+        if let Ok(out) = std::process::Command::new(&cand).arg("-v").output() {
+            if out.status.success() {
+                let ver = String::from_utf8_lossy(&out.stdout).trim().to_string();
+                return Some((cand, if ver.is_empty() { "gltfpack".to_string() } else { ver }));
+            }
+        }
+    }
+    None
+}
+
+fn optimize_exported_glbs_with_gltfpack(
+    out_bundle_dir: &Path,
+    artifacts: &mut [StwinArtifactEntry],
+) -> Option<StwinCompressionStats> {
+    let (gltfpack_bin, tool_ver) = find_gltfpack_binary()?;
+    let glb_indices: Vec<usize> = artifacts
+        .iter()
+        .enumerate()
+        .filter(|(_, a)| a.relative_path.ends_with(".glb"))
+        .map(|(idx, _)| idx)
+        .collect();
+    if glb_indices.is_empty() {
+        return None;
+    }
+
+    let tmp_root = std::env::temp_dir().join(format!(
+        "sentinel_gltfpack_{}",
+        &uuid::Uuid::new_v4().to_string()[..8]
+    ));
+    if std::fs::create_dir_all(&tmp_root).is_err() {
+        return None;
+    }
+
+    let worker_count = std::thread::available_parallelism()
+        .map(|n| n.get().clamp(1, 8))
+        .unwrap_or(4)
+        .min(glb_indices.len());
+    let chunk_size = (glb_indices.len() + worker_count - 1) / worker_count;
+
+    struct GlbJobResult {
+        idx: usize,
+        orig_len: usize,
+        new_bytes: Option<Vec<u8>>,
+    }
+
+    let job_specs: Vec<(usize, std::path::PathBuf)> = glb_indices
+        .iter()
+        .map(|&idx| (idx, out_bundle_dir.join(&artifacts[idx].relative_path)))
+        .collect();
+
+    let mut all_results: Vec<GlbJobResult> = Vec::with_capacity(job_specs.len());
+    std::thread::scope(|scope| {
+        let mut handles = Vec::new();
+        for (wi, chunk) in job_specs.chunks(chunk_size).enumerate() {
+            let bin = gltfpack_bin.as_str();
+            let tmp_dir = tmp_root.as_path();
+            handles.push(scope.spawn(move || {
+                let mut local = Vec::with_capacity(chunk.len());
+                for (ji, (idx, path)) in chunk.iter().enumerate() {
+                    let Ok(orig) = std::fs::read(path) else {
+                        continue;
+                    };
+                    let orig_len = orig.len();
+                    let had_emissive = glb_has_emissive_strength(&orig);
+                    let prepared = prepare_glb_for_selective_merge(&orig);
+                    let tmp_in = tmp_dir.join(format!("in_{wi}_{ji}.glb"));
+                    let tmp_out = tmp_dir.join(format!("out_{wi}_{ji}.glb"));
+                    if std::fs::write(&tmp_in, &prepared).is_err() {
+                        local.push(GlbJobResult { idx: *idx, orig_len, new_bytes: None });
+                        continue;
+                    }
+                    let status = std::process::Command::new(bin)
+                        .args(["-cc", "-ke", "-ce", "ext", "-kn", "-i"])
+                        .arg(&tmp_in)
+                        .arg("-o")
+                        .arg(&tmp_out)
+                        .output();
+                    let _ = std::fs::remove_file(&tmp_in);
+                    let accepted = match status {
+                        Ok(out) if out.status.success() => std::fs::read(&tmp_out)
+                            .ok()
+                            .filter(|b| {
+                                b.len() >= 20
+                                    && &b[0..4] == b"glTF"
+                                    && b.len() < orig_len
+                                    && (!had_emissive || glb_has_emissive_strength(b))
+                            }),
+                        _ => None,
+                    };
+                    let _ = std::fs::remove_file(&tmp_out);
+                    local.push(GlbJobResult {
+                        idx: *idx,
+                        orig_len,
+                        new_bytes: accepted,
+                    });
+                }
+                local
+            }));
+        }
+        for h in handles {
+            if let Ok(mut res) = h.join() {
+                all_results.append(&mut res);
+            }
+        }
+    });
+
+    let _ = std::fs::remove_dir_all(&tmp_root);
+
+    let mut bytes_before = 0usize;
+    let mut bytes_after = 0usize;
+    let mut glbs_compressed = 0usize;
+    let mut glbs_skipped = 0usize;
+
+    for r in all_results {
+        bytes_before += r.orig_len;
+        if let Some(compressed) = r.new_bytes {
+            let dest = out_bundle_dir.join(&artifacts[r.idx].relative_path);
+            if std::fs::write(&dest, &compressed).is_ok() {
+                bytes_after += compressed.len();
+                artifacts[r.idx].sha256 = sha256_hex(&compressed);
+                artifacts[r.idx].size_bytes = compressed.len();
+                glbs_compressed += 1;
+            } else {
+                bytes_after += r.orig_len;
+                glbs_skipped += 1;
+            }
+        } else {
+            bytes_after += r.orig_len;
+            glbs_skipped += 1;
+        }
+    }
+
+    let saved_pct = if bytes_before > 0 {
+        ((1.0 - (bytes_after as f64 / bytes_before as f64)) * 1000.0).round() / 10.0
+    } else {
+        0.0
+    };
+
+    Some(StwinCompressionStats {
+        codec: "EXT_meshopt_compression".to_string(),
+        tool: tool_ver,
+        glbs_total: glb_indices.len(),
+        glbs_compressed,
+        glbs_skipped,
+        bytes_before,
+        bytes_after,
+        saved_pct,
+    })
 }
 
 /// Uploads an exported `.stwin` bundle directly to a Sentinel Core server over LAN/HTTPS with SHA-256 verification.
@@ -1515,4 +1830,68 @@ fn load_or_synthesize_events_json(
     });
     let bytes = serde_json::to_vec_pretty(&payload).unwrap_or_else(|_| b"{\"events\":[]}".to_vec());
     (bytes, count)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn preserves_dynamic_runtime_gltf_names_only() {
+        assert!(should_preserve_gltf_name("WindowGlass_Front"));
+        assert!(should_preserve_gltf_name("SiteTerrain"));
+        assert!(should_preserve_gltf_name("TreeFoliage_0"));
+        assert!(should_preserve_gltf_name("TreeNeedles_2"));
+        assert!(should_preserve_gltf_name("TreeTrunk"));
+        assert!(should_preserve_gltf_name("LightBulbs_Eave"));
+        assert!(!should_preserve_gltf_name("siding_plank_14"));
+        assert!(!should_preserve_gltf_name("rm_great_room_ws_p0"));
+    }
+
+    #[test]
+    fn selective_merge_prepass_strips_static_names_and_keeps_emissive() {
+        let doc = json!({
+            "asset": { "version": "2.0" },
+            "nodes": [
+                { "name": "WindowGlass_South", "mesh": 0 },
+                { "name": "siding_wall_1", "mesh": 1 },
+                { "name": "TreeFoliage_0", "mesh": 2 }
+            ],
+            "meshes": [
+                { "name": "WindowGlass_South", "primitives": [] },
+                { "name": "siding_wall_1", "primitives": [] },
+                { "name": "LightBulbs_Porch", "primitives": [] }
+            ],
+            "materials": [
+                {
+                    "name": "warm_bulb",
+                    "extensions": { "KHR_materials_emissive_strength": { "emissiveStrength": 4.2 } }
+                }
+            ]
+        });
+        let mut json_bytes = serde_json::to_vec(&doc).unwrap();
+        while json_bytes.len() % 4 != 0 {
+            json_bytes.push(b' ');
+        }
+        let total = 12 + 8 + json_bytes.len();
+        let mut glb = Vec::with_capacity(total);
+        glb.extend_from_slice(b"glTF");
+        glb.extend_from_slice(&2u32.to_le_bytes());
+        glb.extend_from_slice(&(total as u32).to_le_bytes());
+        glb.extend_from_slice(&(json_bytes.len() as u32).to_le_bytes());
+        glb.extend_from_slice(&0x4E4F_534Au32.to_le_bytes());
+        glb.extend_from_slice(&json_bytes);
+
+        let prepared = prepare_glb_for_selective_merge(&glb);
+        assert!(glb_has_emissive_strength(&prepared));
+        let (parsed, _, _) = parse_glb_json_chunk(&prepared).expect("valid GLB");
+        let nodes = parsed["nodes"].as_array().unwrap();
+        assert_eq!(nodes[0]["name"].as_str(), Some("WindowGlass_South"));
+        assert!(nodes[1].get("name").is_none());
+        assert_eq!(nodes[2]["name"].as_str(), Some("TreeFoliage_0"));
+        let meshes = parsed["meshes"].as_array().unwrap();
+        assert_eq!(meshes[0]["name"].as_str(), Some("WindowGlass_South"));
+        assert!(meshes[1].get("name").is_none());
+        assert_eq!(meshes[2]["name"].as_str(), Some("LightBulbs_Porch"));
+    }
 }

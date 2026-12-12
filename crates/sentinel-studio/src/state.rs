@@ -4016,9 +4016,14 @@ impl SentinelStudioView {
         if let Ok(mut conn) = open_and_migrate(&self.cfg.db_path) {
             match export_stwin_bundle(&mut conn, &self.cfg.assets_dir, &self.cfg.export_out) {
                 Ok(m) => {
+                    let comp_note = m
+                        .compression
+                        .as_ref()
+                        .map(|c| format!(" · meshopt -{:.0}%", c.saved_pct))
+                        .unwrap_or_default();
                     self.status_line = format!(
-                        "Exported {} ({} rooms, {} models)",
-                        m.release_id, m.room_count, m.equipment_count
+                        "Exported {} ({} rooms, {} models{})",
+                        m.release_id, m.room_count, m.equipment_count, comp_note
                     );
                     self.last_export = Some(m);
                 }

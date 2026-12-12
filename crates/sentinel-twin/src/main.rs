@@ -10,7 +10,10 @@ use sentinel_twin::db::{
     NewPartInput, UpdateAssetInput,
 };
 use sentinel_twin::demo::seed_synthetic_calibration_workbench;
-use sentinel_twin::export::{export_stwin_bundle, push_stwin_bundle, test_sentinel_connection};
+use sentinel_twin::export::{
+    export_stwin_bundle_with_options, push_stwin_bundle, test_sentinel_connection,
+    StwinExportOptions,
+};
 use sentinel_twin::graph::{
     create_orthogonal_system_route, simulate_power_outage, trace_shutoff_valve_blast_radius,
     CreateSystemRouteInput,
@@ -219,6 +222,9 @@ enum Commands {
     Export {
         #[arg(long)]
         out: Option<PathBuf>,
+        /// Disable post-export gltfpack -cc (EXT_meshopt_compression) GLB optimization
+        #[arg(long, default_value_t = false)]
+        no_compress: bool,
     },
     /// Test connectivity to a Sentinel Core server (/api/v1/health + /api/v1/twin/health)
     TestConnection {
@@ -546,10 +552,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             let report = ingest_scpkg(&mut conn, &package_dir, &assets, &vision_cfg, max_frames).await?;
             println!("{}", serde_json::to_string_pretty(&report)?);
         }
-        Commands::Export { out } => {
+        Commands::Export { out, no_compress } => {
             let mut conn = open_and_migrate(&db)?;
             let out_dir = out.unwrap_or_else(|| assets.join("sentinel_release.stwin"));
-            let manifest = export_stwin_bundle(&mut conn, &assets, &out_dir)?;
+            let opts = StwinExportOptions {
+                compress_glbs: !no_compress,
+            };
+            let manifest = export_stwin_bundle_with_options(&mut conn, &assets, &out_dir, &opts)?;
             println!("{}", serde_json::to_string_pretty(&manifest)?);
         }
         Commands::TestConnection {

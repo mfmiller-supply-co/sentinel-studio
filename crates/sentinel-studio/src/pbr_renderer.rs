@@ -1049,8 +1049,7 @@ impl MetalPbrRenderer {
     }
 
     fn load_glb_file(&self, path: &Path) -> Result<Vec<GpuPrimitive>, String> {
-        let (doc, buffers, images) =
-            gltf::import(path).map_err(|e| format!("gltf import {}: {e}", path.display()))?;
+        let (doc, buffers, images) = load_glb_with_meshopt(path)?;
 
         // Pre-upload all embedded glTF textures
         let mut tex_bgs: Vec<wgpu::BindGroup> = Vec::with_capacity(images.len());
@@ -1107,6 +1106,12 @@ impl MetalPbrRenderer {
                         continue;
                     }
 
+                    let mat = prim.material();
+                    let pbr = mat.pbr_metallic_roughness();
+                    let tex_transform = pbr
+                        .base_color_texture()
+                        .and_then(|info| info.texture_transform());
+
                     let mut verts = Vec::with_capacity(positions.len());
                     let mut p_min = [f32::INFINITY; 3];
                     let mut p_max = [f32::NEG_INFINITY; 3];
@@ -1116,10 +1121,19 @@ impl MetalPbrRenderer {
                             p_min[k] = p_min[k].min(p[k]);
                             p_max[k] = p_max[k].max(p[k]);
                         }
+                        let mut uv = *uvs.get(i).unwrap_or(&[0.0, 0.0]);
+                        if let Some(ref tt) = tex_transform {
+                            let sc = tt.scale();
+                            let off = tt.offset();
+                            let rot = tt.rotation();
+                            let (sx, sy) = (uv[0] * sc[0], uv[1] * sc[1]);
+                            let (c, s) = (rot.cos(), rot.sin());
+                            uv = [sx * c + sy * s + off[0], -sx * s + sy * c + off[1]];
+                        }
                         verts.push(Vertex {
                             position: p,
                             normal: *normals.get(i).unwrap_or(&[0.0, 1.0, 0.0]),
-                            uv: *uvs.get(i).unwrap_or(&[0.0, 0.0]),
+                            uv,
                         });
                     }
                     if !p_min[0].is_finite() {
@@ -1127,8 +1141,6 @@ impl MetalPbrRenderer {
                         p_max = [0.0; 3];
                     }
 
-                    let mat = prim.material();
-                    let pbr = mat.pbr_metallic_roughness();
                     let base_color = pbr.base_color_factor();
                     let metallic = pbr.metallic_factor();
                     let roughness = pbr.roughness_factor();
@@ -1136,7 +1148,8 @@ impl MetalPbrRenderer {
                         .emissive_factor()
                         .iter()
                         .copied()
-                        .fold(0.0_f32, f32::max);
+                        .fold(0.0_f32, f32::max)
+                        * mat.emissive_strength().unwrap_or(1.0).min(4.0);
                     let is_transparent =
                         mat.alpha_mode() == gltf::material::AlphaMode::Blend || base_color[3] < 0.99;
                     let double_sided = mat.double_sided();
@@ -2515,4 +2528,383 @@ fn compute_solar_light_dir(
         0.0
     };
     (dir, night_blend)
+}
+
+/// Loads a `.glb` file into `gltf::Document` + buffers + images, transparently decoding
+/// `EXT_meshopt_compression` (via `meshopt`) and promoting `KHR_mesh_quantization` vertex
+/// accessors to F32 when present so `sentinel-studio` natively renders `gltfpack -cc` bundles.
+fn load_glb_with_meshopt(
+    path: &Path,
+) -> Result<(gltf::Document, Vec<gltf::buffer::Data>, Vec<gltf::image::Data>), String> {
+    let raw = std::fs::read(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+    if raw.len() >= 20 && &raw[0..4] == b"glTF" {
+        let json_len = u32::from_le_bytes([raw[12], raw[13], raw[14], raw[15]]) as usize;
+        let json_type = u32::from_le_bytes([raw[16], raw[17], raw[18], raw[19]]);
+        if json_type == 0x4E4F_534A && raw.len() >= 20 + json_len {
+            let json_slice = &raw[20..20 + json_len];
+            let needs_decode = json_slice
+                .windows(b"EXT_meshopt_compression".len())
+                .any(|w| w == b"EXT_meshopt_compression")
+                || json_slice
+                    .windows(b"KHR_mesh_quantization".len())
+                    .any(|w| w == b"KHR_mesh_quantization");
+            if needs_decode {
+                let decoded_glb = decode_meshopt_and_quantized_glb(&raw)
+                    .map_err(|e| format!("meshopt decode {}: {e}", path.display()))?;
+                return gltf::import_slice(&decoded_glb)
+                    .map_err(|e| format!("gltf import_slice {}: {e}", path.display()));
+            }
+        }
+    }
+    gltf::import(path).map_err(|e| format!("gltf import {}: {e}", path.display()))
+}
+
+fn decode_meshopt_and_quantized_glb(raw: &[u8]) -> Result<Vec<u8>, String> {
+    if raw.len() < 20 || &raw[0..4] != b"glTF" {
+        return Err("invalid GLB header".into());
+    }
+    let json_len = u32::from_le_bytes([raw[12], raw[13], raw[14], raw[15]]) as usize;
+    let json_type = u32::from_le_bytes([raw[16], raw[17], raw[18], raw[19]]);
+    if json_type != 0x4E4F_534A || raw.len() < 20 + json_len {
+        return Err("invalid GLB JSON chunk".into());
+    }
+    let mut json_val: serde_json::Value =
+        serde_json::from_slice(&raw[20..20 + json_len]).map_err(|e| format!("json parse: {e}"))?;
+
+    let bin_start = 20 + json_len;
+    let orig_bin: &[u8] = if raw.len() >= bin_start + 8 {
+        let bin_len = u32::from_le_bytes([
+            raw[bin_start],
+            raw[bin_start + 1],
+            raw[bin_start + 2],
+            raw[bin_start + 3],
+        ]) as usize;
+        let bin_type = u32::from_le_bytes([
+            raw[bin_start + 4],
+            raw[bin_start + 5],
+            raw[bin_start + 6],
+            raw[bin_start + 7],
+        ]);
+        if bin_type == 0x004E_4942 && raw.len() >= bin_start + 8 + bin_len {
+            &raw[bin_start + 8..bin_start + 8 + bin_len]
+        } else {
+            &[]
+        }
+    } else {
+        &[]
+    };
+
+    let mut new_bin: Vec<u8> = Vec::with_capacity(orig_bin.len() * 2);
+
+    // 1. Decode all EXT_meshopt_compression bufferViews and pack all bufferViews into new_bin
+    if let Some(bvs) = json_val.get_mut("bufferViews").and_then(|v| v.as_array_mut()) {
+        for bv in bvs.iter_mut() {
+            let Some(obj) = bv.as_object_mut() else {
+                continue;
+            };
+            while new_bin.len() % 4 != 0 {
+                new_bin.push(0);
+            }
+            let new_off = new_bin.len();
+
+            if let Some(ext) = obj
+                .get("extensions")
+                .and_then(|e| e.get("EXT_meshopt_compression"))
+                .cloned()
+            {
+                let src_off = ext.get("byteOffset").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+                let src_len = ext
+                    .get("byteLength")
+                    .and_then(|v| v.as_u64())
+                    .ok_or("EXT_meshopt_compression missing byteLength")?
+                    as usize;
+                let stride = ext
+                    .get("byteStride")
+                    .and_then(|v| v.as_u64())
+                    .ok_or("EXT_meshopt_compression missing byteStride")?
+                    as usize;
+                let count = ext
+                    .get("count")
+                    .and_then(|v| v.as_u64())
+                    .ok_or("EXT_meshopt_compression missing count")?
+                    as usize;
+                let mode = ext
+                    .get("mode")
+                    .and_then(|v| v.as_str())
+                    .ok_or("EXT_meshopt_compression missing mode")?;
+                let filter = ext.get("filter").and_then(|v| v.as_str()).unwrap_or("NONE");
+
+                if src_off + src_len > orig_bin.len() {
+                    return Err("EXT_meshopt_compression slice out of bounds".into());
+                }
+                let src_slice = &orig_bin[src_off..src_off + src_len];
+                let mut decoded = vec![0u8; count * stride];
+
+                let rc = unsafe {
+                    match mode {
+                        "ATTRIBUTES" => meshopt::ffi::meshopt_decodeVertexBuffer(
+                            decoded.as_mut_ptr().cast(),
+                            count,
+                            stride,
+                            src_slice.as_ptr(),
+                            src_slice.len(),
+                        ),
+                        "TRIANGLES" => meshopt::ffi::meshopt_decodeIndexBuffer(
+                            decoded.as_mut_ptr().cast(),
+                            count,
+                            stride,
+                            src_slice.as_ptr(),
+                            src_slice.len(),
+                        ),
+                        "INDICES" => meshopt::ffi::meshopt_decodeIndexSequence(
+                            decoded.as_mut_ptr().cast(),
+                            count,
+                            stride,
+                            src_slice.as_ptr(),
+                            src_slice.len(),
+                        ),
+                        other => return Err(format!("unsupported meshopt mode: {other}")),
+                    }
+                };
+                if rc != 0 {
+                    return Err(format!("meshopt decode ({mode}) failed with rc={rc}"));
+                }
+
+                unsafe {
+                    match filter {
+                        "NONE" => {}
+                        "OCTAHEDRAL" => meshopt::ffi::meshopt_decodeFilterOct(
+                            decoded.as_mut_ptr().cast(),
+                            count,
+                            stride,
+                        ),
+                        "QUATERNION" => meshopt::ffi::meshopt_decodeFilterQuat(
+                            decoded.as_mut_ptr().cast(),
+                            count,
+                            stride,
+                        ),
+                        "EXPONENTIAL" => meshopt::ffi::meshopt_decodeFilterExp(
+                            decoded.as_mut_ptr().cast(),
+                            count,
+                            stride,
+                        ),
+                        "COLOR" => meshopt::ffi::meshopt_decodeFilterColor(
+                            decoded.as_mut_ptr().cast(),
+                            count,
+                            stride,
+                        ),
+                        _ => {}
+                    }
+                }
+
+                let decoded_len = decoded.len();
+                new_bin.extend_from_slice(&decoded);
+                obj.insert("buffer".into(), serde_json::json!(0));
+                obj.insert("byteOffset".into(), serde_json::json!(new_off));
+                obj.insert("byteLength".into(), serde_json::json!(decoded_len));
+                if let Some(exts) = obj.get_mut("extensions").and_then(|e| e.as_object_mut()) {
+                    exts.remove("EXT_meshopt_compression");
+                    if exts.is_empty() {
+                        obj.remove("extensions");
+                    }
+                }
+            } else {
+                let src_off = obj.get("byteOffset").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+                let src_len = obj.get("byteLength").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+                if src_off + src_len <= orig_bin.len() {
+                    new_bin.extend_from_slice(&orig_bin[src_off..src_off + src_len]);
+                } else {
+                    new_bin.resize(new_off + src_len, 0);
+                }
+                obj.insert("buffer".into(), serde_json::json!(0));
+                obj.insert("byteOffset".into(), serde_json::json!(new_off));
+                obj.insert("byteLength".into(), serde_json::json!(src_len));
+            }
+        }
+    }
+
+    // 2. Promote any KHR_mesh_quantization vertex attributes (POSITION / NORMAL / TEXCOORD_*)
+    //    from integer component types (I8/U8/I16/U16) to F32 so gltf 1.4 reads them natively.
+    let mut quantized_attr_accessors: std::collections::HashSet<usize> =
+        std::collections::HashSet::new();
+    if let Some(meshes) = json_val.get("meshes").and_then(|v| v.as_array()) {
+        for mesh in meshes {
+            if let Some(prims) = mesh.get("primitives").and_then(|v| v.as_array()) {
+                for prim in prims {
+                    if let Some(attrs) = prim.get("attributes").and_then(|v| v.as_object()) {
+                        for (k, v) in attrs {
+                            if (k == "POSITION" || k == "NORMAL" || k.starts_with("TEXCOORD_"))
+                                && v.as_u64().is_some()
+                            {
+                                quantized_attr_accessors.insert(v.as_u64().unwrap() as usize);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    let bv_meta: Vec<(usize, usize, Option<usize>)> = json_val
+        .get("bufferViews")
+        .and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .map(|bv| {
+                    let off = bv.get("byteOffset").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+                    let len = bv.get("byteLength").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+                    let stride = bv.get("byteStride").and_then(|v| v.as_u64()).map(|s| s as usize);
+                    (off, len, stride)
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+
+    let mut extra_bvs: Vec<serde_json::Value> = Vec::new();
+    let base_bv_count = bv_meta.len();
+
+    if let Some(accessors) = json_val.get_mut("accessors").and_then(|v| v.as_array_mut()) {
+        for (acc_idx, acc) in accessors.iter_mut().enumerate() {
+            if !quantized_attr_accessors.contains(&acc_idx) {
+                continue;
+            }
+            let Some(obj) = acc.as_object_mut() else {
+                continue;
+            };
+            let comp_type = obj.get("componentType").and_then(|v| v.as_u64()).unwrap_or(5126);
+            if comp_type == 5126 {
+                continue; // already F32
+            }
+            let Some(bv_idx) = obj.get("bufferView").and_then(|v| v.as_u64()).map(|v| v as usize) else {
+                continue;
+            };
+            if bv_idx >= bv_meta.len() {
+                continue;
+            }
+            let acc_off = obj.get("byteOffset").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+            let count = obj.get("count").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+            let normalized = obj.get("normalized").and_then(|v| v.as_bool()).unwrap_or(false);
+            let num_comps: usize = match obj.get("type").and_then(|v| v.as_str()).unwrap_or("") {
+                "SCALAR" => 1,
+                "VEC2" => 2,
+                "VEC3" => 3,
+                "VEC4" => 4,
+                _ => continue,
+            };
+            let comp_bytes: usize = match comp_type {
+                5120 | 5121 => 1,
+                5122 | 5123 => 2,
+                _ => continue,
+            };
+            let (bv_off, bv_len, bv_stride) = bv_meta[bv_idx];
+            let stride = bv_stride.unwrap_or(num_comps * comp_bytes);
+            let mut promoted_f32: Vec<f32> = Vec::with_capacity(count * num_comps);
+            let mut mins = vec![f32::INFINITY; num_comps];
+            let mut maxs = vec![f32::NEG_INFINITY; num_comps];
+
+            for i in 0..count {
+                let elem_base = bv_off + acc_off + i * stride;
+                for c in 0..num_comps {
+                    let pos = elem_base + c * comp_bytes;
+                    let val = if pos + comp_bytes <= bv_off + bv_len && pos + comp_bytes <= new_bin.len() {
+                        match comp_type {
+                            5120 => {
+                                let v = new_bin[pos] as i8 as f32;
+                                if normalized { (v / 127.0).max(-1.0) } else { v }
+                            }
+                            5121 => {
+                                let v = new_bin[pos] as f32;
+                                if normalized { v / 255.0 } else { v }
+                            }
+                            5122 => {
+                                let v = i16::from_le_bytes([new_bin[pos], new_bin[pos + 1]]) as f32;
+                                if normalized { (v / 32767.0).max(-1.0) } else { v }
+                            }
+                            5123 => {
+                                let v = u16::from_le_bytes([new_bin[pos], new_bin[pos + 1]]) as f32;
+                                if normalized { v / 65535.0 } else { v }
+                            }
+                            _ => 0.0,
+                        }
+                    } else {
+                        0.0
+                    };
+                    if val < mins[c] {
+                        mins[c] = val;
+                    }
+                    if val > maxs[c] {
+                        maxs[c] = val;
+                    }
+                    promoted_f32.push(val);
+                }
+            }
+
+            while new_bin.len() % 4 != 0 {
+                new_bin.push(0);
+            }
+            let new_off = new_bin.len();
+            let raw_bytes: &[u8] = bytemuck::cast_slice(&promoted_f32);
+            new_bin.extend_from_slice(raw_bytes);
+            let new_bv_idx = base_bv_count + extra_bvs.len();
+            extra_bvs.push(serde_json::json!({
+                "buffer": 0,
+                "byteOffset": new_off,
+                "byteLength": raw_bytes.len(),
+                "target": 34962
+            }));
+
+            obj.insert("bufferView".into(), serde_json::json!(new_bv_idx));
+            obj.insert("byteOffset".into(), serde_json::json!(0));
+            obj.insert("componentType".into(), serde_json::json!(5126));
+            obj.remove("normalized");
+            if count > 0 {
+                obj.insert("min".into(), serde_json::json!(mins));
+                obj.insert("max".into(), serde_json::json!(maxs));
+            }
+        }
+    }
+
+    if !extra_bvs.is_empty() {
+        if let Some(bvs) = json_val.get_mut("bufferViews").and_then(|v| v.as_array_mut()) {
+            bvs.extend(extra_bvs);
+        }
+    }
+
+    // 3. Finalize single uncompressed BIN buffer & strip decoded extensions
+    while new_bin.len() % 4 != 0 {
+        new_bin.push(0);
+    }
+    json_val["buffers"] = serde_json::json!([{ "byteLength": new_bin.len() }]);
+
+    for key in ["extensionsUsed", "extensionsRequired"] {
+        if let Some(arr) = json_val.get_mut(key).and_then(|v| v.as_array_mut()) {
+            arr.retain(|e| {
+                let s = e.as_str().unwrap_or("");
+                s != "EXT_meshopt_compression" && s != "KHR_mesh_quantization"
+            });
+            if arr.is_empty() {
+                if let Some(root) = json_val.as_object_mut() {
+                    root.remove(key);
+                }
+            }
+        }
+    }
+
+    let mut new_json = serde_json::to_vec(&json_val).map_err(|e| format!("json encode: {e}"))?;
+    while new_json.len() % 4 != 0 {
+        new_json.push(b' ');
+    }
+
+    let total_len = 12 + 8 + new_json.len() + 8 + new_bin.len();
+    let mut out = Vec::with_capacity(total_len);
+    out.extend_from_slice(b"glTF");
+    out.extend_from_slice(&2u32.to_le_bytes());
+    out.extend_from_slice(&(total_len as u32).to_le_bytes());
+    out.extend_from_slice(&(new_json.len() as u32).to_le_bytes());
+    out.extend_from_slice(&0x4E4F_534Au32.to_le_bytes());
+    out.extend_from_slice(&new_json);
+    out.extend_from_slice(&(new_bin.len() as u32).to_le_bytes());
+    out.extend_from_slice(&0x004E_4942u32.to_le_bytes());
+    out.extend_from_slice(&new_bin);
+    Ok(out)
 }

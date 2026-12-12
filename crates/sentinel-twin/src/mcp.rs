@@ -10,7 +10,7 @@ use crate::db::{
     mint_manual_equipment, open_and_migrate, reject_detection, swap_equipment_glb_file,
     ApproveDetectionInput, NewMaintenanceInput, NewPartInput, UpdateAssetInput,
 };
-use crate::export::{export_stwin_bundle, test_sentinel_connection};
+use crate::export::{export_stwin_bundle_with_options, test_sentinel_connection, StwinExportOptions};
 use crate::graph::{
     create_orthogonal_system_route, simulate_power_outage, trace_shutoff_valve_blast_radius,
     CreateSystemRouteInput,
@@ -536,8 +536,17 @@ pub async fn execute_twin_command(
                 .and_then(|v| v.as_str())
                 .map(PathBuf::from)
                 .unwrap_or_else(|| assets_dir.join("sentinel_release.stwin"));
+            let compress_glbs = params
+                .get("compress")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(true);
             let mut conn = open_and_migrate(db_path)?;
-            let manifest = export_stwin_bundle(&mut conn, assets_dir, &out_dir)?;
+            let manifest = export_stwin_bundle_with_options(
+                &mut conn,
+                assets_dir,
+                &out_dir,
+                &StwinExportOptions { compress_glbs },
+            )?;
             serde_json::to_value(manifest).map_err(|e| e.to_string())
         }
         "test_connection" => {
