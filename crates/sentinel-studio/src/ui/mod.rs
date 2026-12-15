@@ -374,7 +374,7 @@ impl SentinelStudioView {
                             .cursor_pointer()
                             .hover(|s| s.bg(rgb(t.bg1)).border_color(hex_alpha(t.fg1, 0.16)))
                             .on_click(cx.listener(|this, _, window, cx| {
-                                this.open_command_palette(window);
+                                this.open_command_palette(window, cx);
                                 cx.notify();
                             }))
                             .child(keycap_shortcut(t, "⌘K")),
@@ -496,7 +496,7 @@ impl SentinelStudioView {
             .flex()
             .flex_col()
             .gap(px(10.0))
-            .on_scroll_wheel(|_, _, cx| {
+            .on_scroll(|_, _, cx| {
                 cx.stop_propagation();
             })
             .child(
@@ -810,7 +810,7 @@ impl SentinelStudioView {
             .justify_center()
             .items_start()
             .pt(px(84.0))
-            .on_scroll_wheel(|_, _, cx| {
+            .on_scroll(|_, _, cx| {
                 cx.stop_propagation();
             })
             .on_click(cx.listener(|this, _, _, cx| {
@@ -1093,7 +1093,7 @@ impl SentinelStudioView {
             .justify_center()
             .items_center()
             .p(px(28.0))
-            .on_scroll_wheel(|_, _, cx| {
+            .on_scroll(|_, _, cx| {
                 cx.stop_propagation();
             })
             .on_click(cx.listener(|this, _, _, cx| {
@@ -1368,7 +1368,7 @@ impl SentinelStudioView {
             .cursor_text()
             .hover(|s| s.border_color(hex_alpha(t.accent, 0.55)))
             .on_click(cx.listener(move |this, _, window, cx| {
-                this.begin_edit_field(field, init_val.clone(), window);
+                this.begin_edit_field(field, init_val.clone(), window, cx);
                 cx.notify();
             }))
             .child(
@@ -1404,6 +1404,7 @@ pub fn card_shadow() -> Vec<BoxShadow> {
         offset: point(px(0.0), px(4.0)),
         blur_radius: px(16.0),
         spread_radius: px(0.0),
+        inset: false,
     }]
 }
 
@@ -1413,6 +1414,7 @@ pub fn popover_shadow() -> Vec<BoxShadow> {
         offset: point(px(0.0), px(10.0)),
         blur_radius: px(28.0),
         spread_radius: px(0.0),
+        inset: false,
     }]
 }
 
@@ -1489,6 +1491,7 @@ pub fn keycap(t: &ThemePalette, label: impl Into<SharedString>) -> Div {
             offset: point(px(0.0), px(1.0)),
             blur_radius: px(1.5),
             spread_radius: px(0.0),
+            inset: false,
         }])
         .flex()
         .items_center()

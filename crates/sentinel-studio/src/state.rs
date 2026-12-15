@@ -880,19 +880,25 @@ impl SentinelStudioView {
 
     // ==================== INLINE NATIVE TEXT EDITING ENGINE ====================
 
-    pub fn begin_edit_field(&mut self, field: ActiveTextField, initial: String, window: &mut Window) {
+    pub fn begin_edit_field(
+        &mut self,
+        field: ActiveTextField,
+        initial: String,
+        window: &mut Window,
+        cx: &mut gpui::App,
+    ) {
         self.active_field = Some(field);
         self.field_draft = initial;
-        window.focus(&self.focus_handle);
+        window.focus(&self.focus_handle, cx);
     }
 
-    pub fn open_command_palette(&mut self, window: &mut Window) {
+    pub fn open_command_palette(&mut self, window: &mut Window, cx: &mut gpui::App) {
         self.show_command_palette = true;
         self.show_theme_drawer = false;
         self.active_field = None;
         self.cmd_query.clear();
         self.cmd_selected_idx = 0;
-        window.focus(&self.focus_handle);
+        window.focus(&self.focus_handle, cx);
     }
 
     pub fn copy_text_to_macos_clipboard(text: &str) -> bool {

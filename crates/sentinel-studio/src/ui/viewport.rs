@@ -223,6 +223,8 @@ fn paint_canvas_pill_label(
     let _ = shaped.paint(
         point(px(x0 + pad_x), px(y0 + pad_y - 0.5)),
         px(size_px * 1.2),
+        TextAlign::Left,
+        None,
         window,
         cx,
     );
@@ -298,6 +300,8 @@ fn paint_camera_hotspot_pin(
     let _ = shaped.paint(
         point(px(x0 + pad_x), px(y0 + pad_y - 0.5)),
         px(size_px * 1.2),
+        TextAlign::Left,
+        None,
         window,
         cx,
     );
@@ -667,7 +671,7 @@ impl SentinelStudioView {
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(|this, ev: &MouseDownEvent, window, cx| {
-                    window.focus(&this.focus_handle);
+                    window.focus(&this.focus_handle, cx);
                     this.drag_moved_px = 0.0;
                     this.last_drag_pos = Some(ev.position);
                     let want_pan = this.viewport_mode == ViewportProjection::Plan2D
@@ -805,7 +809,7 @@ impl SentinelStudioView {
                     cx.notify();
                 }),
             )
-            .on_scroll_wheel(cx.listener(|this, ev: &ScrollWheelEvent, _, cx| {
+            .on_scroll(cx.listener(|this, ev: &ScrollEvent, _, cx| {
                 if this.show_command_palette
                     || this.show_shortcuts_modal
                     || this.show_theme_drawer
@@ -880,7 +884,7 @@ impl SentinelStudioView {
                                     if let Some(prev) = last_pbr_image.borrow_mut().replace(frame_img.clone()) {
                                         let _ = window.drop_image(prev);
                                     }
-                                    let _ = window.paint_image(bounds, Corners::default(), frame_img, 0, false);
+                                    let _ = window.paint_image(bounds, bounds, Corners::default(), frame_img, 0, false);
 
                                     let mut placed_rects: Vec<[f32; 4]> = Vec::new();
                                     let mut new_cam_hits: Vec<CameraHotspotHit> = Vec::new();

@@ -383,6 +383,7 @@ impl SentinelStudioView {
                                             if let Some(ref img) = bp_img {
                                                 let _ = window.paint_image(
                                                     bounds,
+                                                    bounds,
                                                     Corners::all(px(10.0)),
                                                     img.clone(),
                                                     0,

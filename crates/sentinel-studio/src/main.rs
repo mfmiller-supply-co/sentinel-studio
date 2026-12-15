@@ -406,10 +406,10 @@ fn main() {
         _ => StudioWorkspace::SpatialRig,
     };
 
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(1480.0), px(900.0)), cx);
         let cfg_clone = cfg.clone();
-        let _ = cx.open_window(
+        cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 titlebar: Some(TitlebarOptions {
@@ -428,7 +428,8 @@ fn main() {
                     v
                 })
             },
-        );
+        )
+        .detach_and_log_err(cx);
         cx.activate(true);
     });
 }
